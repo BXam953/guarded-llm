@@ -34,7 +34,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm build && pnpm test && pnpm -r --filter refund-agent run typecheck && pnpm -r --filter refund-agent run test"
   },
   "dependencies": {
     "zod": "4.6.7"

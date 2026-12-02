@@ -1,0 +1,25 @@
+{
+  "name": "refund-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Example app for guarded-llm: a customer-support refund agent where the model reads and picks, and the refund policy decides what is allowed.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "guarded-llm": "workspace:*",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
+  }
+}

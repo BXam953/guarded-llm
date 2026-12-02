@@ -1,0 +1,50 @@
+# Example refund policy for a made-up online shop. Rules are checked in order and the first match decides which
+# resolutions are allowed and which one is the safe default. The model picks among the allowed ones; it never adds
+# to them. P6 and P7 are guards applied on top of whichever rule matched.
+
+windowsDays:          # days after purchase during which an issue is "in window"
+  damaged: 30
+  wrong_item: 30
+  changed_mind: 14
+
+humanReviewAboveUsd: 200   # P6: money out (refund + credit) above this goes to a person
+frequentRefunds: 3         # P7: this many refunds in 90 days goes to a person
+goodwillMaxUsd: 15         # largest goodwill credit, and never more than the order cost
+storeCreditBonus: 0.10     # store_credit_110 pays the order amount plus 10%
+
+rules:
+  - id: P1
+    name: Lost parcel
+    when: { issue: [not_received], status: [lost] }
+    allow: [full_refund, replacement]
+    default: full_refund
+
+  - id: P2
+    name: Damaged or wrong item, in window
+    when: { issue: [damaged, wrong_item], inWindow: true }
+    allow: [full_refund, replacement, store_credit_110]
+    default: replacement
+
+  - id: P3
+    name: Change of mind, in window
+    when: { issue: [changed_mind], inWindow: true }
+    allow: [return_label, store_credit]
+    default: return_label
+
+  - id: P4
+    name: Outside the window
+    when: { issue: [damaged, wrong_item, changed_mind], inWindow: false }
+    allow: [decline, goodwill_credit]
+    default: decline
+
+  - id: P5
+    name: Still on its way
+    when: { issue: [not_received, late], status: [in_transit] }
+    allow: [tracking_update]
+    default: tracking_update
+
+  - id: P8
+    name: Marked delivered but not received
+    when: { issue: [not_received], status: [delivered] }
+    allow: [human_review]
+    default: human_review
