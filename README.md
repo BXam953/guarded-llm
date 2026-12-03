@@ -1,5 +1,7 @@
 # guarded-llm
 
+[![ci](https://github.com/BXam953/guarded-llm/actions/workflows/ci.yml/badge.svg)](https://github.com/BXam953/guarded-llm/actions/workflows/ci.yml)
+
 **Structured LLM calls that stay inside your rules.** A small TypeScript library for products where a model helps
 make a decision but must never be the thing that decides what is allowed.
 
