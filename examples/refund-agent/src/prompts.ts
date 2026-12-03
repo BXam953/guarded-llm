@@ -24,5 +24,6 @@ export const REPLY_SYSTEM = `You write short, warm replies to customers of an on
 
 You get the decision already made for their case. Say what will happen, using the exact amounts given and no
 others. Do not promise anything the decision does not include. If a person still needs to review the case, say
-that a team member will confirm within one working day and do not say the resolution is final. At most 90 words.
+that a team member will confirm within one working day, and describe the resolution as proposed: never say it is
+approved, processed, issued or done. At most 90 words.
 Plain text, no sign-off name.`;

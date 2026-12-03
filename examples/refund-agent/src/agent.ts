@@ -3,7 +3,7 @@ import { choose, type Llm, type ScreenResult, type TaskConfig } from 'guarded-ll
 import { Extraction, Resolution, Ticket, type Decision, type Order } from './contracts.ts';
 import { DEFAULT_POLICY, daysBetween, evaluatePolicy, finalize, type Policy } from './policy.ts';
 import { CHOOSE_SYSTEM, EXTRACT_SYSTEM, REPLY_SYSTEM } from './prompts.ts';
-import { replyMatchesDecision, templateReply } from './reply.ts';
+import { replyMatchesDecision, replyRespectsReview, templateReply } from './reply.ts';
 import { screenTicket } from './screen-rules.ts';
 
 // The pipeline: screen -> extract -> (clarify?) -> policy -> pick -> money guards -> reply.
@@ -110,9 +110,9 @@ export function createRefundAgent(deps: AgentDeps) {
     });
     spend(r.usage);
     let reply: Outcome['reply'];
-    if (r.ok && replyMatchesDecision(r.data.message, decision)) reply = { text: r.data.message, source: 'model' };
+    if (r.ok && replyMatchesDecision(r.data.message, decision) && replyRespectsReview(r.data.message, decision)) reply = { text: r.data.message, source: 'model' };
     else {
-      reasons.push(r.ok ? 'reply_amount_mismatch' : `reply_${r.error}`);
+      reasons.push(!r.ok ? `reply_${r.error}` : !replyMatchesDecision(r.data.message, decision) ? 'reply_amount_mismatch' : 'reply_claims_final');
       reply = { text: templateReply('decision', firstName, decision), source: 'template' };
     }
 

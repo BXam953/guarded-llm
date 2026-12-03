@@ -47,3 +47,10 @@ export function replyMatchesDecision(text: string, d: Decision): boolean {
   }
   return true;
 }
+
+/** A case waiting for a person must not be described as already done. Errs to the safe side: a borderline word
+ * sends the plain template, which costs warmth, not correctness. */
+const FINAL_WORDS = /\b(approved|processed|issued|completed|finali[sz]ed|refunded)\b/i;
+export function replyRespectsReview(text: string, d: Decision): boolean {
+  return !d.needsHuman || !FINAL_WORDS.test(text);
+}
