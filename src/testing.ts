@@ -33,3 +33,6 @@ export function fakeProvider(script: readonly ScriptEntry[], opts: FakeOptions =
     },
   };
 }
+
+export { cassetteProvider, requestKey } from './cassette.js';
+export type { CassetteEntry, CassetteMode, CassetteOptions, CassetteProvider } from './cassette.js';
