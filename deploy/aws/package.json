@@ -1,0 +1,32 @@
+{
+  "name": "deploy-aws",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hosts the refund-agent demo on AWS: the agent on Amazon Bedrock AgentCore Runtime, Claude via Bedrock, a gate Lambda for rate limits, and the page on S3 + CloudFront.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/bundle.ts && vitest run",
+    "bundle": "node scripts/bundle.ts",
+    "synth": "pnpm bundle && cdk synth",
+    "deploy": "pnpm bundle && cdk deploy"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-agentcore": "3.1184.0",
+    "@aws-sdk/client-bedrock-runtime": "3.1184.0",
+    "@aws-sdk/client-dynamodb": "3.1184.0",
+    "guarded-llm": "workspace:*",
+    "refund-agent": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "aws-cdk": "2.1149.0",
+    "aws-cdk-lib": "2.278.0",
+    "constructs": "10.8.1",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
+  }
+}

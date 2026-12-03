@@ -4,3 +4,5 @@ coverage/
 .env
 .env.*
 !.env.example
+deploy/aws/build/
+deploy/aws/cdk.out/

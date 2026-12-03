@@ -39,7 +39,7 @@ flowchart LR
 | Usage records | One row per attempt with tokens, cost, latency and outcome. Prompt and reply text never reach it (a test checks). |
 | `choose()` | Propose → validate → fallback. The model sees the options as an enum but its reply is validated loosely, so an out-of-options pick is reported as `rejected` instead of silently retried. Never returns anything outside the options (300-run property test). |
 | `createScreen()` | A deterministic screen that runs before any model: `stop` (a person, the model never sees the text), `ask`, or `pass`. Plain patterns with `unless` exceptions, easy to review and test exhaustively. |
-| Adapters | `guarded-llm/anthropic` (structured outputs) and `guarded-llm/langchain`. The core imports no vendor SDK. |
+| Adapters | `guarded-llm/anthropic` (structured outputs), `guarded-llm/bedrock` (Amazon Bedrock Converse with structured output, IAM credentials, no API key) and `guarded-llm/langchain`. The core imports no vendor SDK. |
 | Testing | `guarded-llm/testing`: `fakeProvider()` for scripted replies, and `cassetteProvider()` to record real replies once and replay them in CI with no key and no cost. A changed prompt or schema fails loudly instead of replaying a stale answer. |
 
 ## Quick start
@@ -113,7 +113,16 @@ reply. Code steps and model steps are labelled. With `ANTHROPIC_API_KEY` set (en
 Haiku 5.5 with a per-visitor rate limit and a daily spend cap (`DEMO_DAILY_CAP_USD`, default $0.50) enforced by the
 library's own budget check. Without a key, or once the cap is spent, it shows the agent's real no-model path, and
 recorded runs of real model output are one click away. The handler ([`demo/core.ts`](examples/refund-agent/demo/core.ts))
-has no HTTP in it, so the same code can run behind a Lambda.
+has no HTTP in it, so the same code runs locally and in the cloud.
+
+### Hosted on AWS
+
+[`deploy/aws`](deploy/aws) is a CDK stack that runs the agent on **Amazon Bedrock AgentCore Runtime**, calling
+Claude Haiku 5.5 through Bedrock. A gate Lambda sits in front, because AgentCore accepts only IAM-signed calls; the
+page is served from S3 behind CloudFront. Visitors are rate limited and spend is capped per day in DynamoDB. There
+are no API keys anywhere, and GitHub Actions deploys through OIDC. Tests check the security properties of the
+synthesized stack (IAM-only inbound access, one model allowed, only the gate can invoke), and CI builds the ARM64
+container and checks it starts.
 
 ## Evidence
 

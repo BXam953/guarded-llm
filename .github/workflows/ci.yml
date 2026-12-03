@@ -15,3 +15,24 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+
+  # The AgentCore container: build the ARM64 image natively and check it starts and answers /ping.
+  container:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile && pnpm build && pnpm --filter deploy-aws run bundle
+      - run: docker build -t refund-agent-runtime deploy/aws/build/runtime
+      - name: Start the container and check /ping
+        run: |
+          docker run -d --name rt -p 8080:8080 -e AWS_REGION=us-east-1 -e HAIKU_MODEL_ID=test -e HAIKU_INPUT_PER_MTOK=1 \
+            -e HAIKU_OUTPUT_PER_MTOK=5 -e TABLE_NAME=t -e DAILY_CAP_USD=1 refund-agent-runtime
+          for i in $(seq 1 20); do curl -sf localhost:8080/ping && break; sleep 1; done
+          test "$(curl -s localhost:8080/ping)" = '{"status":"Healthy"}'
+          test "$(docker inspect -f '{{.Config.User}}' refund-agent-runtime)" = node
+          docker logs rt

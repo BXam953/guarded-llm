@@ -65,14 +65,15 @@ export type DemoOptions = {
   spend: SpendStore;
   limiter: RateLimiter;
   clock?: () => number;
+  /** Provider id the routes use: 'anthropic' locally, 'bedrock' when hosted. */
+  providerId?: string;
   /** Counts only. Ticket text and names are never logged. */
   log?: (row: Record<string, unknown>) => void;
 };
 
-const route = { provider: 'anthropic', model: 'claude-haiku-5-5' } as const;
-
 export function createDemo(opts: DemoOptions) {
   const clock = opts.clock ?? Date.now;
+  const route = { provider: opts.providerId ?? 'anthropic', model: 'claude-haiku-5-5' };
   const task = (maxInputChars: number, maxOutputTokens: number): TaskConfig => ({ route, dataClass: 'personal', maxInputChars, maxOutputTokens, monthlyBudgetUsd: opts.dailyCapUsd });
   const tasks: Record<RefundTask, TaskConfig> = { extract: task(4000, 1024), choose: task(2000, 512), reply: task(2000, 1024) };
   const live = Boolean(opts.providers?.length);
