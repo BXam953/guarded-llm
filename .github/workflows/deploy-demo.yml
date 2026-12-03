@@ -1,7 +1,7 @@
 name: deploy-demo
 # Manual only: deploys the hosted demo to AWS with short-lived OIDC credentials (no AWS keys stored in GitHub).
 # Needs: secret AWS_DEPLOY_ROLE_ARN (output of the GuardedLlmGithubDeploy stack), variables HAIKU_MODEL_ID,
-# HAIKU_INPUT_PER_MTOK, HAIKU_OUTPUT_PER_MTOK, and optionally BUDGET_EMAIL. See deploy/aws/README.md.
+# HAIKU_INPUT_PER_MTOK, HAIKU_OUTPUT_PER_MTOK, and optionally AWS_REGION (default eu-north-1) and BUDGET_EMAIL. See deploy/aws/README.md.
 on: workflow_dispatch
 permissions:
   id-token: write
@@ -22,7 +22,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: us-east-1
+          aws-region: ${{ vars.AWS_REGION || 'eu-north-1' }}
       - name: Deploy
         working-directory: deploy/aws
         run: >
@@ -30,6 +30,7 @@ jobs:
           -c haikuModelId=${{ vars.HAIKU_MODEL_ID }}
           -c haikuInputPerMTok=${{ vars.HAIKU_INPUT_PER_MTOK }}
           -c haikuOutputPerMTok=${{ vars.HAIKU_OUTPUT_PER_MTOK }}
+          -c region=${{ vars.AWS_REGION || 'eu-north-1' }}
           -c budgetEmail=${{ vars.BUDGET_EMAIL }}
       - name: Keep AgentCore logs for 3 days (AgentCore creates these log groups itself)
         run: |

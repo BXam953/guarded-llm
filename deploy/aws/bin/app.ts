@@ -2,11 +2,12 @@ import * as cdk from 'aws-cdk-lib';
 import { DemoStack } from '../lib/demo-stack.ts';
 import { GithubDeployStack } from '../lib/github-deploy-stack.ts';
 
-// cdk deploy GuardedLlmDemo -c haikuModelId=<id> -c haikuInputPerMTok=<n> -c haikuOutputPerMTok=<n> [-c budgetEmail=<email>]
+// cdk deploy GuardedLlmDemo -c haikuModelId=<id> -c haikuInputPerMTok=<n> -c haikuOutputPerMTok=<n> [-c region=<r>] [-c budgetEmail=<email>]
 // cdk deploy GuardedLlmGithubDeploy   (once, by hand)
 const app = new cdk.App();
-const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: process.env.CDK_DEFAULT_REGION ?? 'us-east-1' };
 const ctx = (k: string) => app.node.tryGetContext(k) as string | undefined;
+// Pick a region where AgentCore Runtime and your Bedrock model profile are both available. Default: eu-north-1.
+const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: ctx('region') ?? 'eu-north-1' };
 
 const haikuModelId = ctx('haikuModelId');
 if (haikuModelId) {

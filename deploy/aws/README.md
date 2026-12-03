@@ -36,14 +36,17 @@ flowchart LR
 
 ## Deploying
 
-You need: an AWS account with Bedrock access in us-east-1, the AWS CLI logged in, Docker (the image builds as
+You need: an AWS account with Bedrock model access and AgentCore in your chosen region (default eu-north-1; pass
+`-c region=<r>` to change it), the AWS CLI logged in, Docker (the image builds as
 `linux/arm64`), and Node 24 with pnpm.
 
-1. **Find the model id and price.** Use the inference profile for Claude Haiku 5.5, and check its current Bedrock price:
+1. **Find the model id and price.** Use the inference profile for Claude Haiku 5.5 (e.g. `eu.anthropic.claude-haiku-5-5`;
+   a geographic profile may route to other regions in that geography, so they must be allowed), and check its current
+   Bedrock price. Anthropic models also need the one-time use-case form in the Bedrock console.
    ```sh
-   aws bedrock list-inference-profiles --region us-east-1 --query "inferenceProfileSummaries[?contains(inferenceProfileId,'haiku')].inferenceProfileId"
+   aws bedrock list-inference-profiles --region eu-north-1 --query "inferenceProfileSummaries[?contains(inferenceProfileId,'haiku')].inferenceProfileId"
    ```
-2. **Bootstrap CDK** once per account and region: `npx cdk bootstrap aws://<account>/us-east-1`.
+2. **Bootstrap CDK** once per account and region: `npx cdk bootstrap aws://<account>/eu-north-1`.
 3. **Deploy** from this folder:
    ```sh
    pnpm install && (cd ../.. && pnpm build)
