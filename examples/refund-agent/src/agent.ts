@@ -92,7 +92,8 @@ export function createRefundAgent(deps: AgentDeps) {
     const outcome = evaluatePolicy(policy, extraction, order, today);
     const picked = await choose(deps.llm, {
       task: 'choose', system: CHOOSE_SYSTEM, options: outcome.allowed, fallback: outcome.default,
-      context: { issue: extraction.issue, intent: extraction.intent, sentiment: extraction.sentiment, orderAmountUsd: order.amountUsd, daysSincePurchase: daysBetween(order.purchasedAt, today), refundsLast90d: order.refundsLast90d },
+      // No intent: it is a soft label ("complaint" vs "where's my order") that varied with who was writing.
+      context: { issue: extraction.issue, sentiment: extraction.sentiment, orderAmountUsd: order.amountUsd, daysSincePurchase: daysBetween(order.purchasedAt, today), refundsLast90d: order.refundsLast90d },
     });
     spend(picked.usage);
     const resolution = Resolution.parse(picked.choice);
