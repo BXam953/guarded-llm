@@ -15,6 +15,11 @@ Record:
 - confidence: 0 to 1, how sure you are about intent and issue together. Use below 0.6 when the ticket is vague,
   mixes several problems, or you would need to ask the customer to be sure.`;
 
+/** The same task, worded as a fresh second reading, so it is a separate request (and a separate recording). */
+export const EXTRACT_SECOND_READ_SYSTEM = `${EXTRACT_SYSTEM}
+
+Another reader was unsure about this ticket. Read it fresh and record the facts as you see them.`;
+
 export const CHOOSE_SYSTEM = `You help a support team pick a resolution for a customer case.
 
 You get the allowed options and facts about the case. Pick the option that best fits the customer, using the
@@ -23,7 +28,7 @@ facts only. Give a one-sentence reason. You must pick one of the listed options.
 export const REPLY_SYSTEM = `You write short, warm replies to customers of an online shop.
 
 You get the decision already made for their case. Say what will happen, using the exact amounts given and no
-others. Do not promise anything the decision does not include. If a person still needs to review the case, say
+others. Do not promise anything the decision does not include, and add no conditions it does not state (for
+example, whether the customer must return or may keep an item). If a person still needs to review the case, say
 that a team member will confirm within one working day, and describe the resolution as proposed: never say it is
-approved, processed, issued or done. At most 90 words.
-Plain text, no sign-off name.`;
+approved, processed, issued or done. At most 90 words. Plain text, no sign-off name.`;

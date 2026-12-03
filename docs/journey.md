@@ -56,3 +56,17 @@ the model sends back (valid picks, made-up names, broken JSON).
 - I first marked "needs a person" inside rule matching with a special case for rules whose only option is
   `human_review`. That duplicated logic already in `finalize()`. Removed it: rule matching now only sets the flag for
   the frequent-refunder guard, and `finalize()` owns everything else.
+
+## Phase 3: what the live evals changed in the agent (2026-12-03)
+
+The paid eval runs (written up in the evals repo) changed the agent in four ways:
+- **Replies for pending cases.** Haiku said "We've approved" on cases still waiting for a person, even though the
+  prompt told it not to. Now there is a better prompt, plus `replyRespectsReview`, a code check that falls back to the
+  template. The prompt alone still let it through twice in the next run.
+- **The pick step no longer sees the intent label.** The label flipped between acceptable readings depending on who
+  was writing, and the policy never needed it.
+- **A gray zone instead of one confidence cliff.** The model rated the same ticket 0.55 or 0.75 depending only on the
+  customer's persona, so one customer got a question and the others got a replacement. Between 0.45 and 0.6 the
+  ticket now gets a second, independent reading (`EXTRACT_SECOND_READ_SYSTEM`), and the agent acts only if both
+  readings agree on issue and order.
+- **No invented conditions in replies** ("no need to return the item"), after the judge flagged it.

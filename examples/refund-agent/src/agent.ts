@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { choose, type Llm, type ScreenResult, type TaskConfig } from 'guarded-llm';
 import { Extraction, Resolution, Ticket, type Decision, type Order } from './contracts.ts';
 import { DEFAULT_POLICY, daysBetween, evaluatePolicy, finalize, type Policy } from './policy.ts';
-import { CHOOSE_SYSTEM, EXTRACT_SYSTEM, REPLY_SYSTEM } from './prompts.ts';
+import { CHOOSE_SYSTEM, EXTRACT_SECOND_READ_SYSTEM, EXTRACT_SYSTEM, REPLY_SYSTEM } from './prompts.ts';
 import { replyMatchesDecision, replyRespectsReview, templateReply } from './reply.ts';
 import { screenTicket } from './screen-rules.ts';
 
@@ -19,6 +19,10 @@ export const DEFAULT_TASKS: Record<RefundTask, TaskConfig> = {
 };
 
 export const CONFIDENCE_FLOOR = 0.6;
+/** Between this and CONFIDENCE_FLOOR the ticket gets a second, independent reading instead of an instant question.
+ * A model's self-rated confidence drifts (in live runs it moved 0.55 vs 0.75 with only the customer's persona
+ * changed), so one number near a hard line shouldn't decide alone. Below this, the ticket is vague: ask. */
+export const SECOND_READ_FLOOR = 0.45;
 
 export type Status = 'resolved' | 'needs_human' | 'clarify' | 'escalated';
 
@@ -76,10 +80,17 @@ export function createRefundAgent(deps: AgentDeps) {
       });
     }
     const extraction = ex.data;
+    const clarify = (why: string[]) => done({ status: 'clarify', screen, extraction, decision: null, pick: null, reasons: [...reasons, ...why], reply: { text: templateReply('clarify', firstName), source: 'template' } });
 
-    // 3. Clarify when unsure or when there's no order to act on.
+    // 3. Clarify when unsure or when there's no order to act on. Near the line, read the ticket a second time
+    //    and act only if both readings agree on what the policy uses (issue and order).
+    if (extraction.confidence < SECOND_READ_FLOOR) return clarify(['low_confidence']);
     if (extraction.confidence < CONFIDENCE_FLOOR) {
-      return done({ status: 'clarify', screen, extraction, decision: null, pick: null, reasons: [...reasons, 'low_confidence'], reply: { text: templateReply('clarify', firstName), source: 'template' } });
+      const again = await deps.llm.run({ task: 'extract', system: EXTRACT_SECOND_READ_SYSTEM, input: ticket.text, schema: Extraction });
+      spend(again.usage);
+      const agrees = again.ok && again.data.confidence >= SECOND_READ_FLOOR && again.data.issue === extraction.issue && again.data.orderId === extraction.orderId;
+      if (!agrees) return clarify(['low_confidence', again.ok ? 'second_read_disagreed' : `second_read_${again.error}`]);
+      reasons.push('second_read_agreed');
     }
     const orderId = ticket.orderId ?? extraction.orderId;
     const order = orderId ? await deps.lookupOrder(orderId) : null;
